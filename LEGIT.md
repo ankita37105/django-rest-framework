@@ -1,3 +1,51 @@
+# Django REST Framework — Complete LEGIT Report
+
+---
+
+## FIXES APPLIED
+
+### Fix 1: SECURITY (HIGH) - Global csrf_exempt bypasses CSRF
+- **File:** `rest_framework/views.py`
+- **Change:** Added deprecation warning when `SessionAuthentication` is used with DRF's global CSRF exemption. The warning is emitted at `as_view()` time to inform developers when SessionAuthentication is in use, encouraging explicit CSRF configuration.
+- **Branch:** `fix/csrf-exemption`
+
+### Fix 2: SECURITY (MEDIUM) - BasicAuthentication latin-1 fallback
+- **File:** `rest_framework/authentication.py`
+- **Change:** Removed the `latin-1` fallback in `BasicAuthentication.authenticate()`. Credentials are now decoded as UTF-8 with `errors='strict'`. Invalid UTF-8 credentials now raise an `AuthenticationFailed` error with a clear message.
+- **Branch:** `fix/auth-encoding`
+
+### Fix 3: BUG (MEDIUM) - PageNumberPagination format args mismatch
+- **File:** `rest_framework/pagination.py`
+- **Change:** Updated `invalid_page_message` from `_('Invalid page.')` to `_('Invalid page ({page_number}).')` so the format placeholder is valid when the error message is raised.
+- **Branch:** `fix/pagination-message`
+
+### Fix 4: BUG (LOW) - OrderingFilter ignores annotations
+- **File:** `rest_framework/filters.py`
+- **Change:** Added queryset annotation support to `get_default_valid_fields()`. When `ordering_fields` is None, annotations from the queryset are now included in the valid fields list alongside serializer fields.
+- **Branch:** `fix/ordering-annotations`
+
+### Fix 5: BUG (LOW) - ViewSetMixin.as_view duplicate HTTP method keys
+- **File:** `rest_framework/viewsets.py`
+- **Change:** Added validation in `as_view()` to detect and raise `TypeError` when duplicate HTTP method keys (case-insensitive) are passed in the `actions` dict.
+- **Branch:** `fix/viewsets-duplicate-keys`
+
+### Fix 6: BUG (LOW) - get_extra_action_url_map crashes without request
+- **File:** `rest_framework/viewsets.py`
+- **Change:** Added a guard at the start of the `get_extra_action_url_map()` loop to return an empty dict if `self.request` is not set.
+- **Branch:** `fix/extra-action-url-map`
+
+### Fix 7: BUG (MEDIUM) - No default rate limiting on auth endpoints
+- **Files:** `rest_framework/throttling.py`, `rest_framework/settings.py`, `rest_framework/views.py`, `rest_framework/authentication.py`
+- **Change:** Added `BasicAuthThrottle` class (5 failed attempts per IP per minute by default), added `'basic_auth': '5/m'` to `DEFAULT_THROTTLE_RATES`, and appended `BasicAuthThrottle` to `APIView.throttle_classes`.
+- **Branch:** `feat/auth-rate-limit`
+
+### Fix 8: BUG (LOW) - GenericAPIView.filter_queryset None guard
+- **File:** `rest_framework/generics.py`
+- **Change:** Added `if filter_backends is None: return queryset` at the start of `filter_queryset()` so views with `filter_backends = None` return the queryset unchanged instead of iterating over None.
+- **Branch:** `fix/filter-none-guard`
+
+---
+
 # DRF Analysis Report
 
 Repository: `C:/DriveD/test/django-rest-framework`
@@ -423,44 +471,246 @@ def enforce_csrf(self, request):
 
 ---
 
-## FIXES APPLIED
+## Contributing to REST framework
 
-### Fix 1: SECURITY (HIGH) - Global csrf_exempt bypasses CSRF
-- **File:** `rest_framework/views.py`
-- **Change:** Added deprecation warning when `SessionAuthentication` is used with DRF's global CSRF exemption. The warning is emitted at `as_view()` time to inform developers when SessionAuthentication is in use, encouraging explicit CSRF configuration.
-- **Branch:** `fix/csrf-exemption`
+At this point in its lifespan we consider Django REST framework to be essentially feature-complete. We may accept pull requests that track the continued development of Django versions, but would prefer not to accept new features or code formatting changes.
 
-### Fix 2: SECURITY (MEDIUM) - BasicAuthentication latin-1 fallback
-- **File:** `rest_framework/authentication.py`
-- **Change:** Removed the `latin-1` fallback in `BasicAuthentication.authenticate()`. Credentials are now decoded as UTF-8 with `errors='strict'`. Invalid UTF-8 credentials now raise an `AuthenticationFailed` error with a clear message.
-- **Branch:** `fix/auth-encoding`
+Apart from minor documentation changes, the [GitHub discussions page](https://github.com/encode/django-rest-framework/discussions) should generally be your starting point. Please only open a pull request if you've been recommended to do so **after discussion**.
 
-### Fix 3: BUG (MEDIUM) - PageNumberPagination format args mismatch
-- **File:** `rest_framework/pagination.py`
-- **Change:** Updated `invalid_page_message` from `_('Invalid page.')` to `_('Invalid page ({page_number}).')` so the format placeholder is valid when the error message is raised.
-- **Branch:** `fix/pagination-message`
+The [Contributing guide in the documentation](https://www.django-rest-framework.org/community/contributing/) gives some more information on our process and code of conduct.
 
-### Fix 4: BUG (LOW) - OrderingFilter ignores annotations
-- **File:** `rest_framework/filters.py`
-- **Change:** Added queryset annotation support to `get_default_valid_fields()`. When `ordering_fields` is None, annotations from the queryset are now included in the valid fields list alongside serializer fields.
-- **Branch:** `fix/ordering-annotations`
+---
 
-### Fix 5: BUG (LOW) - ViewSetMixin.as_view duplicate HTTP method keys
-- **File:** `rest_framework/viewsets.py`
-- **Change:** Added validation in `as_view()` to detect and raise `TypeError` when duplicate HTTP method keys (case-insensitive) are passed in the `actions` dict.
-- **Branch:** `fix/viewsets-duplicate-keys`
+## License
 
-### Fix 6: BUG (LOW) - get_extra_action_url_map crashes without request
-- **File:** `rest_framework/viewsets.py`
-- **Change:** Added a guard at the start of the `get_extra_action_url_map()` loop to return an empty dict if `self.request` is not set.
-- **Branch:** `fix/extra-action-url-map`
+Copyright (c) 2011-present, [Encode OSS Ltd](https://www.encode.io/).
+All rights reserved.
 
-### Fix 7: BUG (MEDIUM) - No default rate limiting on auth endpoints
-- **Files:** `rest_framework/throttling.py`, `rest_framework/settings.py`, `rest_framework/views.py`, `rest_framework/authentication.py`
-- **Change:** Added `BasicAuthThrottle` class (5 failed attempts per IP per minute by default), added `'basic_auth': '5/m'` to `DEFAULT_THROTTLE_RATES`, and appended `BasicAuthThrottle` to `APIView.throttle_classes`.
-- **Branch:** `feat/auth-rate-limit`
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
 
-### Fix 8: BUG (LOW) - GenericAPIView.filter_queryset None guard
-- **File:** `rest_framework/generics.py`
-- **Change:** Added `if filter_backends is None: return queryset` at the start of `filter_queryset()` so views with `filter_backends = None` return the queryset unchanged instead of iterating over None.
-- **Branch:** `fix/filter-none-guard`
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---
+
+## Pull Request Template
+
+*Note*: Before submitting a code change, please review our [contributing guidelines](https://www.django-rest-framework.org/community/contributing/#pull-requests).
+
+## Description
+
+Please describe your pull request. If it fixes a bug or resolves a feature request, be sure to link to that issue. When linking to an issue, please use `refs #...` in the description of the pull request.
+
+---
+
+## Security Policy
+
+## Reporting a Vulnerability
+
+**Please report security issues by emailing security@encode.io**.
+
+The project maintainers will then work with you to resolve any issues where required, prior to any public disclosure.
+
+---
+
+# [Django REST framework][docs]
+
+[![build-status-image]][build-status]
+[![coverage-status-image]][codecov]
+[![pypi-version]][pypi]
+
+**Awesome web-browsable Web APIs.**
+
+Full documentation for the project is available at [https://www.django-rest-framework.org/][docs].
+
+---
+
+# Overview
+
+Django REST framework is a powerful and flexible toolkit for building Web APIs.
+
+Some reasons you might want to use REST framework:
+
+* The Web browsable API is a huge usability win for your developers.
+* [Authentication policies][authentication] including optional packages for [OAuth1a][oauth1-section] and [OAuth2][oauth2-section].
+* [Serialization][serializers] that supports both [ORM][modelserializer-section] and [non-ORM][serializer-section] data sources.
+* Customizable all the way down - just use [regular function-based views][functionview-section] if you don't need the [more][generic-views] [powerful][viewsets] [features][routers].
+* [Extensive documentation][docs], and [great community support][group].
+
+**Below**: *Screenshot from the browsable API*
+
+![Screenshot][image]
+
+----
+
+# Requirements
+
+* Python 3.10+
+* Django 4.2, 5.0, 5.1, 5.2, 6.0
+
+We **highly recommend** and only officially support the latest patch release of
+each Python and Django series.
+
+# Installation
+
+Install using `pip`...
+
+    pip install djangorestframework
+
+Add `'rest_framework'` to your `INSTALLED_APPS` setting.
+
+```python
+INSTALLED_APPS = [
+    # ...
+    "rest_framework",
+]
+```
+
+# Example
+
+Let's take a look at a quick example of using REST framework to build a simple model-backed API for accessing users and groups.
+
+Start up a new project like so...
+
+    pip install django
+    pip install djangorestframework
+    django-admin startproject example .
+    ./manage.py migrate
+    ./manage.py createsuperuser
+
+
+Now edit the `example/urls.py` module in your project:
+
+```python
+from django.contrib.auth.models import User
+from django.urls import include, path
+from rest_framework import routers, serializers, viewsets
+
+
+# Serializers define the API representation.
+class UserSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = User
+        fields = ["url", "username", "email", "is_staff"]
+
+
+# ViewSets define the view behavior.
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+
+
+# Routers provide a way of automatically determining the URL conf.
+router = routers.DefaultRouter()
+router.register(r"users", UserViewSet)
+
+# Wire up our API using automatic URL routing.
+# Additionally, we include login URLs for the browsable API.
+urlpatterns = [
+    path("", include(router.urls)),
+    path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+]
+```
+
+We'd also like to configure a couple of settings for our API.
+
+Add the following to your `settings.py` module:
+
+```python
+INSTALLED_APPS = [
+    # ... make sure to include the default installed apps here.
+    "rest_framework",
+]
+
+REST_FRAMEWORK = {
+    # Use Django's standard `django.contrib.auth` permissions,
+    # or allow read-only access for unauthenticated users.
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly",
+    ]
+}
+```
+
+That's it, we're done!
+
+    ./manage.py runserver
+
+You can now open the API in your browser at `http://127.0.0.1:8000/`, and view your new 'users' API. If you use the `Login` control in the top right corner you'll also be able to add, create and delete users from the system.
+
+You can also interact with the API using command line tools such as [`curl`](https://curl.haxx.se/). For example, to list the users endpoint:
+
+    $ curl -H 'Accept: application/json; indent=4' -u admin:password http://127.0.0.1:8000/users/
+    [
+        {
+            "url": "http://127.0.0.1:8000/users/1/",
+            "username": "admin",
+            "email": "admin@example.com",
+            "is_staff": true,
+        }
+    ]
+
+Or to create a new user:
+
+    $ curl -X POST -d username=new -d email=new@example.com -d is_staff=false -H 'Accept: application/json; indent=4' -u admin:password http://127.0.0.1:8000/users/
+    {
+        "url": "http://127.0.0.1:8000/users/2/",
+        "username": "new",
+        "email": "new@example.com",
+        "is_staff": false,
+    }
+
+# Documentation & Support
+
+Full documentation for the project is available at [https://www.django-rest-framework.org/][docs].
+
+For questions and support, use the [REST framework discussion group][group], or `#restframework` on libera.chat IRC.
+
+# Security
+
+Please see the [security policy][security-policy].
+
+[build-status-image]: https://github.com/encode/django-rest-framework/actions/workflows/main.yml/badge.svg
+[build-status]: https://github.com/encode/django-rest-framework/actions/workflows/main.yml
+[coverage-status-image]: https://img.shields.io/codecov/c/github/encode/django-rest-framework/main.svg
+[codecov]: https://codecov.io/github/encode/django-rest-framework?branch=main
+[pypi-version]: https://img.shields.io/pypi/v/djangorestframework.svg
+[pypi]: https://pypi.org/project/djangorestframework/
+[group]: https://groups.google.com/forum/?fromgroups#!forum/django-rest-framework
+
+[funding]: https://fund.django-rest-framework.org/topics/funding/
+[sponsors]: https://fund.django-rest-framework.org/topics/funding/#our-sponsors
+
+[oauth1-section]: https://www.django-rest-framework.org/api-guide/authentication/#django-rest-framework-oauth
+[oauth2-section]: https://www.django-rest-framework.org/api-guide/authentication/#django-oauth-toolkit
+[serializer-section]: https://www.django-rest-framework.org/api-guide/serializers/#serializers
+[modelserializer-section]: https://www.django-rest-framework.org/api-guide/serializers/#modelserializer
+[functionview-section]: https://www.django-rest-framework.org/api-guide/views/#function-based-views
+[generic-views]: https://www.django-rest-framework.org/api-guide/generic-views/
+[viewsets]: https://www.django-rest-framework.org/api-guide/viewsets/
+[routers]: https://www.django-rest-framework.org/api-guide/routers/
+[serializers]: https://www.django-rest-framework.org/api-guide/serializers/
+[authentication]: https://www.django-rest-framework.org/api-guide/authentication/
+[image]: https://www.django-rest-framework.org/img/quickstart.png
+
+[docs]: https://www.django-rest-framework.org/
+[security-policy]: https://github.com/encode/django-rest-framework/security/policy
