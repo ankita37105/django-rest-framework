@@ -150,7 +150,10 @@ class GenericAPIView(views.APIView):
         method if you want to apply the configured filtering backend to the
         default queryset.
         """
-        for backend in list(self.filter_backends):
+        filter_backends = self.filter_backends
+        if filter_backends is None:
+            return queryset
+        for backend in list(filter_backends):
             queryset = backend().filter_queryset(self.request, queryset, self)
         return queryset
 

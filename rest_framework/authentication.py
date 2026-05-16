@@ -9,6 +9,7 @@ from django.middleware.csrf import CsrfViewMiddleware
 from django.utils.translation import gettext_lazy as _
 
 from rest_framework import HTTP_HEADER_ENCODING, exceptions
+from rest_framework.throttling import BasicAuthThrottle
 
 
 def get_authorization_header(request):
@@ -74,14 +75,10 @@ class BasicAuthentication(BaseAuthentication):
             raise exceptions.AuthenticationFailed(msg)
 
         try:
-            try:
-                auth_decoded = base64.b64decode(auth[1]).decode('utf-8')
-            except UnicodeDecodeError:
-                auth_decoded = base64.b64decode(auth[1]).decode('latin-1')
-
+            auth_decoded = base64.b64decode(auth[1]).decode('utf-8', errors='strict')
             userid, password = auth_decoded.split(':', 1)
         except (TypeError, ValueError, UnicodeDecodeError, binascii.Error):
-            msg = _('Invalid basic header. Credentials not correctly base64 encoded.')
+            msg = _('Invalid basic header. Credentials must be valid UTF-8 and correctly base64 encoded.')
             raise exceptions.AuthenticationFailed(msg)
 
         return self.authenticate_credentials(userid, password, request)

@@ -251,7 +251,7 @@ class OrderingFilter(BaseFilterBackend):
             attr for attr in dir(model_class) if isinstance(getattr(model_class, attr), property) and attr != 'pk'
         ]
 
-        return [
+        valid_fields = [
             (field.source.replace('.', '__') or field_name, field.label)
             for field_name, field in serializer_class(context=context).fields.items()
             if (
@@ -260,6 +260,13 @@ class OrderingFilter(BaseFilterBackend):
                 field.source not in model_property_names
             )
         ]
+        # Include queryset annotations in default valid fields
+        if isinstance(queryset, models.QuerySet):
+            valid_fields += [
+                (key, key.title().split('__'))
+                for key in queryset.query.annotations
+            ]
+        return valid_fields
 
     def get_valid_fields(self, queryset, view, context=None):
         if context is None:

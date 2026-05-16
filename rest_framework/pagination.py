@@ -183,7 +183,7 @@ class PageNumberPagination(BasePagination):
 
     template = 'rest_framework/pagination/numbers.html'
 
-    invalid_page_message = _('Invalid page.')
+    invalid_page_message = _('Invalid page ({page_number}).')
 
     def paginate_queryset(self, queryset, request, view=None):
         """

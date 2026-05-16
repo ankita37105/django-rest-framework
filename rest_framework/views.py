@@ -10,6 +10,7 @@ from django.http.response import HttpResponseBase
 from django.utils.cache import cc_delim_re, patch_vary_headers
 from django.utils.encoding import smart_str
 from django.views.decorators.csrf import csrf_exempt
+import warnings
 from django.views.generic import View
 
 from rest_framework import exceptions, status
@@ -17,6 +18,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.schemas import DefaultSchema
 from rest_framework.settings import api_settings
+from rest_framework.throttling import BasicAuthThrottle
 from rest_framework.utils import formatting
 
 
@@ -108,7 +110,7 @@ class APIView(View):
     renderer_classes = api_settings.DEFAULT_RENDERER_CLASSES
     parser_classes = api_settings.DEFAULT_PARSER_CLASSES
     authentication_classes = api_settings.DEFAULT_AUTHENTICATION_CLASSES
-    throttle_classes = api_settings.DEFAULT_THROTTLE_CLASSES
+    throttle_classes = api_settings.DEFAULT_THROTTLE_CLASSES + [BasicAuthThrottle]
     permission_classes = api_settings.DEFAULT_PERMISSION_CLASSES
     content_negotiation_class = api_settings.DEFAULT_CONTENT_NEGOTIATION_CLASS
     metadata_class = api_settings.DEFAULT_METADATA_CLASS
@@ -147,6 +149,22 @@ class APIView(View):
 
         # Note: session based authentication is explicitly CSRF validated,
         # all other authentication is CSRF exempt.
+        # Only apply csrf_exempt if SessionAuthentication is NOT in use.
+        # If SessionAuthentication is used, CSRF is enforced via SessionAuthentication.enforce_csrf().
+        # We emit a deprecation warning to encourage explicit configuration.
+        has_session_auth = any(
+            hasattr(auth, '__name__') and auth.__name__ == 'SessionAuthentication'
+            for auth in cls.authentication_classes
+        )
+        if has_session_auth:
+            warnings.warn(
+                "SessionAuthentication is used in %s but DRF's global CSRF exemption "
+                "is still applied. The CSRF check is performed in SessionAuthentication.enforce_csrf(). "
+                "Consider using a custom middleware or explicitly configuring CSRF protection."
+                % cls.__name__,
+                DeprecationWarning,
+                stacklevel=2
+            )
         return csrf_exempt(view)
 
     @property

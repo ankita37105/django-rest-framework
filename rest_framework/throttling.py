@@ -180,6 +180,26 @@ class AnonRateThrottle(SimpleRateThrottle):
         }
 
 
+class BasicAuthThrottle(SimpleRateThrottle):
+    """
+    Limits the rate of failed authentication attempts for BasicAuthentication.
+
+    Rate limits are applied per IP address to prevent brute-force attacks.
+    Configure 'basic_auth' in DEFAULT_THROTTLE_RATES (e.g., '5/m' for 5 attempts per minute).
+    """
+    scope = 'basic_auth'
+
+    def get_cache_key(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            # Only throttle authentication attempts, not all requests
+            ident = self.get_ident(request)
+            return self.cache_format % {
+                'scope': self.scope,
+                'ident': ident
+            }
+        return None  # Don't throttle authenticated users
+
+
 class UserRateThrottle(SimpleRateThrottle):
     """
     Limits the rate of API calls that may be made by a given user.

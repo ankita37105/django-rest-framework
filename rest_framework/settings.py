@@ -60,6 +60,7 @@ DEFAULTS = {
     'DEFAULT_THROTTLE_RATES': {
         'user': None,
         'anon': None,
+        'basic_auth': '5/m',
     },
     'NUM_PROXIES': None,
 

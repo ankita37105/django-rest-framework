@@ -113,6 +113,9 @@ class ViewSetMixin:
 
             # Bind methods to actions
             # This is the bit that's different to a standard view
+            methods = list(actions.keys())
+            if len(methods) != len(set(m.lower() for m in methods)):
+                raise TypeError("Duplicate HTTP methods not allowed in as_view actions.")
             for method, action in actions.items():
                 handler = getattr(self, action)
                 setattr(self, method, handler)
@@ -204,6 +207,8 @@ class ViewSetMixin:
         for action in actions:
             try:
                 url_name = '%s-%s' % (self.basename, action.url_name)
+                if not hasattr(self, 'request') or self.request is None:
+                    return action_urls
                 namespace = self.request.resolver_match.namespace
                 if namespace:
                     url_name = '%s:%s' % (namespace, url_name)
